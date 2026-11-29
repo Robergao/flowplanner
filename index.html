@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FlowPlanner — Simple Station Planning App (Wireframe)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --border-dark: #94a3b8;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #2563eb;
+    --primary-light: #dbeafe;
+    --success: #047857;
+    --success-bg: #d1fae5;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wire-banner {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 10px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .wire-banner strong { color: #38bdf8; }
+  .app-shell {
+    max-width: 1180px;
+    margin: 20px auto;
+    background: var(--surface);
+    border: 2px solid var(--border-dark);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    border-bottom: 2px solid var(--border);
+    background: #f8fafc;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 20px;
+  }
+  .brand-badge {
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav-btn {
+    border: 1.5px solid var(--border-dark);
+    background: #fff;
+    color: var(--text);
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: #eff6ff; border-color: var(--primary); }
+  .nav-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .content { padding: 26px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .screen-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .screen-title { font-size: 22px; font-weight: 800; }
+  .screen-sub { font-size: 14px; color: var(--muted); margin-top: 3px; }
+
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  select, .btn-action {
+    padding: 9px 14px;
+    border: 1.5px solid var(--border-dark);
+    border-radius: 8px;
+    font-size: 13.5px;
+    background: #fff;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .btn-action {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    cursor: pointer;
+  }
+  .btn-action.green {
+    background: var(--success);
+    border-color: var(--success);
+  }
+  .btn-action.secondary {
+    background: #fff;
+    color: var(--text);
+    border-color: var(--border-dark);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .kpi-card {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    background: #f8fafc;
+  }
+  .kpi-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 26px; font-weight: 800; margin: 4px 0; color: var(--text); }
+  .kpi-note { font-size: 13px; color: var(--success); font-weight: 600; }
+  .kpi-note.neutral { color: var(--muted); font-weight: 500; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+    margin-bottom: 18px;
+  }
+  .panel {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    background: #fff;
+  }
+  .panel-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .pill-green { background: var(--success-bg); color: var(--success); }
+  .pill-amber { background: var(--warn-bg); color: var(--warn); }
+  .pill-red { background: var(--danger-bg); color: var(--danger); }
+  .pill-blue { background: var(--primary-light); color: var(--primary); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 11px 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  tr:hover td { background: #f8fafc; }
+
+  .flow-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 18px 0;
+  }
+  .flow-step {
+    border: 2px dashed var(--border-dark);
+    border-radius: 10px;
+    padding: 18px;
+    background: #f8fafc;
+  }
+  .flow-num {
+    display: inline-block;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    text-align: center;
+    line-height: 28px;
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .flow-step h4 { font-size: 15px; margin-bottom: 6px; }
+  .flow-step p { font-size: 13.5px; color: var(--muted); }
+
+  .callout {
+    border-left: 4px solid var(--primary);
+    background: #eff6ff;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #1e3a8a;
+    margin-top: 14px;
+  }
+  .tech-footnote {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .compare-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .compare-card {
+    padding: 16px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+  }
+  .compare-card.old { background: #f8fafc; }
+  .compare-card.new { background: #ecfdf5; border-color: #6ee7b7; }
+  svg { width: 100%; height: auto; display: block; }
+  @media (max-width: 900px) {
+    .kpi-grid, .grid-2, .flow-row, .compare-box { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wire-banner">
+  <div><strong>FlowPlanner</strong> — Rolling 7-Day Crowd &amp; Staffing Planner for Station Managers</div>
+  <div>No Data Science Required • Updated Daily</div>
+</div>
+
+<div class="app-shell">
+  <div class="topbar">
+    <div class="brand">
+      <span>FlowPlanner</span>
+      <span class="brand-badge">Easy Mode</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-btn active" onclick="showScreen('s1', this)">1. Next 7 Days Overview</button>
+      <button class="nav-btn" onclick="showScreen('s2', this)">2. Daily Staffing Plan</button>
+      <button class="nav-btn" onclick="showScreen('s3', this)">3. Why Trust It?</button>
+      <button class="nav-btn" onclick="showScreen('s4', this)">4. How It Works</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- SCREEN 1: SIMPLE WEEKLY OVERVIEW -->
+    <div id="s1" class="screen active">
+      <div class="screen-header">
+        <div>
+          <div class="screen-title">Next 7 Days: Station Crowd &amp; Staffing Alerts</div>
+          <div class="screen-sub"><span id="todayDateText" style="font-weight:700; color:#1e40af;">Today</span> • Live rolling 7-day outlook — spot busy stations early and adjust shifts in real time.</div>
+        </div>
+        <div class="controls">
+          <select id="boroughFilter" onchange="filterStations()">
+            <option value="ALL">Show All Areas (5 Stations)</option>
+            <option value="Manhattan">Manhattan Only</option>
+            <option value="Queens">Queens Only</option>
+          </select>
+          <button class="btn-action" onclick="showScreen('s2', document.querySelectorAll('.nav-btn')[1])">Plan Daily Shifts →</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Busiest Hub (Next 7 Days)</div>
+          <div class="kpi-val">Times Sq-42 St</div>
+          <div class="kpi-note">Peak on Wednesday (~144k riders)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Forecast Reliability</div>
+          <div class="kpi-val">~95% Accurate</div>
+          <div class="kpi-note">35%–40% fewer mistakes than guessing from last week</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Stations Needing Extra Help</div>
+          <div class="kpi-val" id="busyCountVal">2 of 5 Hubs</div>
+          <div class="kpi-note neutral" id="busyCountNote">Peak days vary by station — check each plan below</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Station Crowd Alerts for Next 7 Days</span>
+          <span class="pill pill-blue">Rolling 7-Day Update</span>
+        </div>
+        <div style="font-size:12px; color:#475569; margin-bottom:10px;">
+          <strong>Peak Impact Tier (by station size &amp; staffing need):</strong> <span style="color:#b91c1c;font-weight:700;">High Impact</span> (≥80k/day, +2 staff) | <span style="color:#b45309;font-weight:700;">Moderate</span> (50k–80k/day, +1 staff) | <span style="color:#047857;font-weight:700;">Manageable</span> (&lt;50k/day, +1 staff)
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Station</th>
+              <th>Area</th>
+              <th>Peak Impact</th>
+              <th>Busiest Day</th>
+              <th>Recommended Action</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="stationTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <strong>What we count:</strong> Numbers show daily people entering the station (MetroCard + OMNY swipes). This helps you plan gate attendants, cleaning crews, and platform support.
+      </div>
+    </div>
+
+    <!-- SCREEN 2: DAILY STAFFING PLAN -->
+    <div id="s2" class="screen">
+      <div class="screen-header">
+        <div>
+          <div class="screen-title">Daily Crowd &amp; Staffing Plan</div>
+          <div class="screen-sub">Pick a station to see how busy each day will be and how many staff to schedule.</div>
+        </div>
+        <div class="controls">
+          <select id="stationSelect" onchange="updateStationForecast()">
+            <option value="611">Times Sq-42 St</option>
+            <option value="610">Grand Central-42 St</option>
+            <option value="602">14 St-Union Sq</option>
+            <option value="447">Flushing-Main St</option>
+            <option value="616">74-Broadway / Jackson Hts</option>
+          </select>
+          <select id="staffStepSelect" onchange="updateStationForecast()" title="Customer-configurable staffing rule">
+            <option value="10000">Rule: 1 Staff / 10k (High Service)</option>
+            <option value="12000" selected>Rule: 1 Staff / 12k (Standard)</option>
+            <option value="15000">Rule: 1 Staff / 15k (Lean)</option>
+          </select>
+          <button class="btn-action green" onclick="alert('Schedule downloaded! Ready to share with your team.')">Download Schedule (CSV)</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-title">
+            <span id="chartTitle">Times Sq-42 St: Expected Riders (Next 7 Days)</span>
+            <span class="pill pill-green" id="chartAccPill">~95% Reliable</span>
+          </div>
+          <svg id="forecastSvg" viewBox="0 0 640 270"></svg>
+          <div style="font-size:12px; color:#475569; margin-top:8px;">
+            <strong>How to read this chart:</strong> The dark line shows the past 7 days of actual crowds. The blue line is the rolling next 7-day forecast, and the light-blue band shows the normal low-to-high range.
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Suggested Daily Staffing</span>
+            <span class="pill pill-amber">vs. Station Daily Avg</span>
+          </div>
+          <div style="font-size:12px; color:#475569; margin-bottom:8px;">
+            <strong>Crowd:</strong> &gt;+10% vs avg = <span style="color:#b91c1c;font-weight:700;">Very Busy</span> | ±10% = <span style="color:#b45309;font-weight:700;">Normal</span> | &lt;-10% = <span style="color:#047857;font-weight:700;">Quiet</span><br/>
+            <strong>Staffing:</strong> Scaled by extra/fewer riders vs station avg (min safety floor: max -2 shifts).
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Expected Riders</th>
+                <th>vs. Avg</th>
+                <th>Crowd Level</th>
+                <th>Staffing Suggestion</th>
+              </tr>
+            </thead>
+            <tbody id="forecastTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: WHY TRUST IT (PLAIN ENGLISH) -->
+    <div id="s3" class="screen">
+      <div class="screen-header">
+        <div>
+          <div class="screen-title">Why Trust FlowPlanner Over Last Week's Numbers?</div>
+          <div class="screen-sub">Tested across 12 months of real New York subway data — no guesswork needed.</div>
+        </div>
+      </div>
+
+      <div class="compare-box">
+        <div class="compare-card old">
+          <div style="font-size:12px; font-weight:700; color:#64748b;">THE OLD WAY (COPYING LAST WEEK)</div>
+          <div style="font-size:26px; font-weight:800; margin:4px 0;">~91% Accurate</div>
+          <p style="font-size:13px; color:#475569;">Misses holidays and workday shifts, causing sudden understaffing or wasted overtime (~9,750 riders off/day at Times Sq).</p>
+        </div>
+        <div class="compare-card new">
+          <div style="font-size:12px; font-weight:700; color:#047857;">FLOWPLANNER SMART FORECAST</div>
+          <div style="font-size:26px; font-weight:800; margin:4px 0; color:#065f46;">~95% Accurate</div>
+          <p style="font-size:13px; color:#065f46;"><strong>3,390 fewer miscounted riders/day at Times Sq</strong> (~6,360 off vs ~9,750). Cuts scheduling errors by <strong>35%–40%</strong> across all 5 hubs.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Scheduling Error Rate by Station (Lower Bar = Fewer Mistakes)</span>
+          <span class="pill pill-green">FlowPlanner wins across all 5 hubs</span>
+        </div>
+        <svg id="barSvg" viewBox="0 0 640 230"></svg>
+      </div>
+
+      <div class="tech-footnote">
+        <strong>For Technical Reviewers:</strong> Evaluated via 12 rolling 7-day backtest windows in 2024. Calendar SARIMAX achieved 5.14% WAPE at Times Square (vs. 7.92% Seasonal Naive, winning 8/12 windows) and 5.40% average WAPE across 5 stations (vs. 8.94% Seasonal Naive, 39.6% relative reduction).
+      </div>
+    </div>
+
+    <!-- SCREEN 4: HOW IT WORKS (SIMPLE 3-STEP WORKFLOW) -->
+    <div id="s4" class="screen">
+      <div class="screen-header">
+        <div>
+          <div class="screen-title">How Any Manager Uses FlowPlanner in 3 Easy Steps</div>
+          <div class="screen-sub">Designed for busy operations teams — zero spreadsheets or coding required.</div>
+        </div>
+      </div>
+
+      <div class="flow-row">
+        <div class="flow-step" style="cursor:pointer;" onclick="showScreen('s1', document.querySelectorAll('.nav-btn')[0])">
+          <div class="flow-num">1</div>
+          <h4>Check Next 7-Day Alerts →</h4>
+          <p>Open the app any morning for a live rolling 7-day outlook. Spot hubs marked <strong>High Impact</strong>, <strong>Moderate</strong>, or <strong>Manageable</strong>.</p>
+        </div>
+        <div class="flow-step" style="cursor:pointer;" onclick="showScreen('s2', document.querySelectorAll('.nav-btn')[1])">
+          <div class="flow-num">2</div>
+          <h4>Adjust Rolling Shifts →</h4>
+          <p>Click any station to see day-by-day crowd levels from <strong>Today + 6 days</strong> (<strong>Very Busy / Normal / Quiet</strong>) and clear advice like <em>"Add +2 Staff"</em>.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <h4>Download &amp; Share ✓</h4>
+          <p>Click one button to export the rolling 7-day schedule as a spreadsheet and send it straight to your station supervisors.</p>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-bottom:16px;">
+        <strong>What Data Powers FlowPlanner?</strong> Only two simple, reliable inputs: (1) historical MTA MetroCard/OMNY station-entry counts and (2) the US federal holiday &amp; workday calendar. No manual spreadsheets needed.
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>What's Coming Next (v2.0 Upgrade)</span>
+          <span class="pill pill-blue">Roadmap</span>
+        </div>
+        <table>
+          <tbody>
+            <tr><td><strong>Hour-by-Hour Rush Alerts</strong></td><td>See exact morning &amp; evening rush-hour peaks (e.g., 8–9 AM vs. 5–6 PM).</td></tr>
+            <tr><td><strong>Weather &amp; Event Warnings</strong></td><td>Automatic crowd alerts for rainstorms, snow, Broadway shows, and sports games.</td></tr>
+            <tr><td><strong>Automatic Cost Calculator</strong></td><td>Estimate exact weekly overtime savings based on your team's hourly wage rules.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const stations = [
+  { id: "611", name: "Times Sq-42 St", borough: "Manhattan", wape: 4.63, naive: 7.92, base: 121982, daily: [117940, 138859, 144069, 140751, 127460, 102060, 82733], status: "High Impact", pill: "pill-red", peak: "Wednesday (+18%)", action: "Add +2 peak agents (Tue–Thu)" },
+  { id: "610", name: "Grand Central-42 St", borough: "Manhattan", wape: 6.59, naive: 10.40, base: 88635, daily: [92204, 112930, 114684, 110836, 88312, 56216, 45263], status: "High Impact", pill: "pill-red", peak: "Wednesday (+29%)", action: "Add +2 commuter agents (Tue–Thu)" },
+  { id: "602", name: "14 St-Union Sq", borough: "Manhattan", wape: 7.02, naive: 10.80, base: 60960, daily: [58367, 68403, 71110, 68940, 64648, 54309, 40943], status: "Moderate", pill: "pill-amber", peak: "Wednesday (+17%)", action: "Add +1 midweek shift (Tue–Thu)" },
+  { id: "447", name: "Flushing-Main St", borough: "Queens", wape: 4.85, naive: 7.90, base: 39332, daily: [41808, 44673, 45174, 44353, 44444, 30628, 24241], status: "Manageable", pill: "pill-green", peak: "Wednesday (+15%)", action: "Add +1 Tue–Fri; cut 1 Sun" },
+  { id: "616", name: "74-Broadway / Jackson Hts", borough: "Queens", wape: 3.91, naive: 6.50, base: 40282, daily: [41741, 44426, 44792, 44752, 45005, 33713, 27548], status: "Manageable", pill: "pill-green", peak: "Friday (+12%)", action: "Add +1 Tue–Fri; cut 1 Sun" }
+];
+
+function showScreen(id, btn) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+}
+
+function filterStations() {
+  const b = document.getElementById("boroughFilter").value;
+  const filtered = stations.filter(s => b === "ALL" || s.borough === b);
+  const busyCount = filtered.filter(s => s.status === "High Impact").length;
+  document.getElementById("busyCountVal").textContent = `${busyCount} of ${filtered.length} Hubs`;
+  document.getElementById("busyCountNote").textContent = busyCount > 0
+    ? "Peak days vary by station — check each plan below"
+    : "All hubs in this area look steady this week";
+
+  const tbody = document.getElementById("stationTableBody");
+  tbody.innerHTML = "";
+  filtered.forEach(s => {
+    tbody.innerHTML += `
+      <tr>
+        <td><strong>${s.name}</strong></td>
+        <td>${s.borough}</td>
+        <td><span class="pill ${s.pill}">${s.status}</span></td>
+        <td>${s.peak}</td>
+        <td>${s.action}</td>
+        <td><button class="btn-action secondary" onclick="openStation('${s.id}')">View Plan →</button></td>
+      </tr>`;
+  });
+}
+
+function openStation(id) {
+  document.getElementById("stationSelect").value = id;
+  updateStationForecast();
+  showScreen("s2", document.querySelectorAll(".nav-btn")[1]);
+}
+
+function updateStationForecast() {
+  const id = document.getElementById("stationSelect").value;
+  const stepSize = parseInt(document.getElementById("staffStepSelect").value, 10) || 12000;
+  const st = stations.find(s => s.id === id);
+  const acc = (100 - st.wape).toFixed(1);
+  document.getElementById("chartTitle").textContent = `${st.name}: Expected Riders (Next 7 Days)`;
+  document.getElementById("chartAccPill").textContent = `~${acc}% Accurate`;
+
+  const wkNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const today = new Date();
+  const actuals = [];
+  for (let offset = -7; offset <= -1; offset++) {
+    const dt = new Date(today);
+    dt.setDate(today.getDate() + offset);
+    const idx = (dt.getDay() + 6) % 7;
+    actuals.push(Math.round(st.daily[idx] * (0.97 + ((offset + 7) % 3) * 0.02)));
+  }
+
+  const preds = [];
+  const dayLabels = [];
+  for (let offset = 0; offset < 7; offset++) {
+    const dt = new Date(today);
+    dt.setDate(today.getDate() + offset);
+    const idx = (dt.getDay() + 6) % 7;
+    preds.push(st.daily[idx]);
+    const wk = wkNames[dt.getDay()];
+    const mmdd = `${dt.getMonth() + 1}/${dt.getDate()}`;
+    if (offset === 0) dayLabels.push(`Today (${wk})`);
+    else if (offset === 1) dayLabels.push(`Tomorrow (${wk})`);
+    else dayLabels.push(`${wk} ${mmdd}`);
+  }
+  const ci = preds.map(p => Math.round(p * (st.wape / 100) * 1.96));
+
+  const tbody = document.getElementById("forecastTableBody");
+  tbody.innerHTML = "";
+  preds.forEach((p, i) => {
+    const diff = p - st.base;
+    const diffPct = Math.round((diff / st.base) * 100);
+    const diffLabel = diffPct >= 0 ? `+${diffPct}%` : `${diffPct}%`;
+    const rawDelta = Math.round(diff / stepSize);
+    let badge = `<span class="pill pill-amber">Normal</span>`;
+    let tip = "Standard Shift";
+    if (diffPct > 10) {
+      badge = `<span class="pill pill-red">Very Busy</span>`;
+      const addN = Math.max(1, rawDelta);
+      tip = `Add +${addN} Staff`;
+    } else if (diffPct < -10) {
+      badge = `<span class="pill pill-green">Quiet</span>`;
+      const cutN = Math.max(-2, Math.min(-1, rawDelta));
+      tip = `Reduce ${cutN} Staff`;
+    }
+    tbody.innerHTML += `
+      <tr>
+        <td><strong>${dayLabels[i]}</strong></td>
+        <td><strong>~${Math.round(p/1000)}k</strong> riders</td>
+        <td>${diffLabel}</td>
+        <td>${badge}</td>
+        <td><strong>${tip}</strong></td>
+      </tr>`;
+  });
+
+  const svg = document.getElementById("forecastSvg");
+  const allVals = [...actuals, ...preds.map((p, i) => p + ci[i]), ...preds.map((p, i) => p - ci[i])];
+  const minV = Math.min(...allVals) * 0.9;
+  const maxV = Math.max(...allVals) * 1.05;
+  const mapX = i => 55 + i * 42;
+  const mapY = v => 230 - ((v - minV) / (maxV - minV)) * 190;
+
+  let actPts = actuals.map((v, i) => `${mapX(i)},${mapY(v)}`).join(" ");
+  let predPts = [`${mapX(6)},${mapY(actuals[6])}`, ...preds.map((v, i) => `${mapX(7+i)},${mapY(v)}`)].join(" ");
+  let upperPts = preds.map((v, i) => `${mapX(7+i)},${mapY(v + ci[i])}`);
+  let lowerPts = preds.map((v, i) => `${mapX(7+i)},${mapY(v - ci[i])}`).reverse();
+  let polyPts = [`${mapX(6)},${mapY(actuals[6])}`, ...upperPts, ...lowerPts].join(" ");
+
+  svg.innerHTML = `
+    <rect x="50" y="20" width="570" height="215" fill="#f8fafc" stroke="#e2e8f0"/>
+    <line x1="${mapX(6.5)}" y1="20" x2="${mapX(6.5)}" y2="235" stroke="#94a3b8" stroke-dasharray="4,4"/>
+    <text x="${mapX(3)}" y="36" font-size="11.5" fill="#475569" text-anchor="middle" font-weight="bold">Past 7 Days (Actual)</text>
+    <text x="${mapX(10)}" y="36" font-size="11.5" fill="#2563eb" text-anchor="middle" font-weight="bold">Next 7 Days (Forecast)</text>
+    <polygon points="${polyPts}" fill="#bfdbfe" opacity="0.55"/>
+    <polyline points="${actPts}" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+    <polyline points="${predPts}" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-dasharray="5,3"/>
+    ${actuals.map((v, i) => `<circle cx="${mapX(i)}" cy="${mapY(v)}" r="3.5" fill="#0f172a"/>`).join("")}
+    ${preds.map((v, i) => `<circle cx="${mapX(7+i)}" cy="${mapY(v)}" r="4" fill="#2563eb"/>`).join("")}
+    <text x="45" y="232" font-size="10.5" fill="#64748b" text-anchor="end">${Math.round(minV/1000)}k</text>
+    <text x="45" y="34" font-size="10.5" fill="#64748b" text-anchor="end">${Math.round(maxV/1000)}k</text>
+  `;
+}
+
+function drawBacktestBars() {
+  const svg = document.getElementById("barSvg");
+  let html = `<line x1="40" y1="190" x2="610" y2="190" stroke="#94a3b8"/>`;
+  stations.forEach((s, i) => {
+    const x = 65 + i * 110;
+    const hN = (s.naive / 12) * 140;
+    const hM = (s.wape / 12) * 140;
+    const shortLabels = {
+      "611": "Times Sq",
+      "610": "Grand Central",
+      "602": "14 St-Union Sq",
+      "447": "Flushing-Main",
+      "616": "74-Broadway"
+    };
+    const shortName = shortLabels[s.id] || s.name;
+    html += `
+      <rect x="${x}" y="${190 - hN}" width="28" height="${hN}" fill="#cbd5e1" rx="3"/>
+      <rect x="${x+32}" y="${190 - hM}" width="28" height="${hM}" fill="#2563eb" rx="3"/>
+      <text x="${x+14}" y="${184 - hN}" font-size="10.5" fill="#475569" text-anchor="middle">${s.naive}%</text>
+      <text x="${x+46}" y="${184 - hM}" font-size="10.5" fill="#2563eb" font-weight="bold" text-anchor="middle">${s.wape}%</text>
+      <text x="${x+30}" y="210" font-size="11" fill="#0f172a" font-weight="600" text-anchor="middle">${shortName}</text>
+    `;
+  });
+  html += `
+    <rect x="340" y="10" width="12" height="12" fill="#cbd5e1" rx="2"/>
+    <text x="358" y="20" font-size="11.5" fill="#475569">Old Way (Last Week)</text>
+    <rect x="490" y="10" width="12" height="12" fill="#2563eb" rx="2"/>
+    <text x="508" y="20" font-size="11.5" fill="#2563eb" font-weight="bold">FlowPlanner</text>
+  `;
+  svg.innerHTML = html;
+}
+
+function setTodayBanner() {
+  const now = new Date();
+  const end = new Date(now);
+  end.setDate(now.getDate() + 6);
+  const fmtOpts = { weekday: "short", month: "short", day: "numeric", year: "numeric" };
+  const rangeOpts = { month: "short", day: "numeric" };
+  const todayStr = now.toLocaleDateString("en-US", fmtOpts);
+  const rangeStr = `${now.toLocaleDateString("en-US", rangeOpts)} – ${end.toLocaleDateString("en-US", rangeOpts)}`;
+  const el = document.getElementById("todayDateText");
+  if (el) el.textContent = `Today: ${todayStr} (Window: ${rangeStr})`;
+}
+
+setTodayBanner();
+filterStations();
+updateStationForecast();
+drawBacktestBars();
+</script>
+</body>
+</html>
