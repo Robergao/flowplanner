@@ -290,7 +290,7 @@
       <div class="screen-header">
         <div>
           <div class="screen-title">Next 7 Days: Station Crowd &amp; Staffing Alerts</div>
-          <div class="screen-sub"><span id="todayDateText" style="font-weight:700; color:#1e40af;">Today</span> • Live rolling 7-day outlook — spot busy stations early and adjust shifts in real time.</div>
+          <div class="screen-sub"><span id="todayDateText" style="font-weight:700; color:#1e40af;">Forecast Window: Jan 1 – Jan 7, 2025 (Based on 2023–2024 MTA Data)</span> • Rolling 7-day outlook.</div>
         </div>
         <div class="controls">
           <select id="boroughFilter" onchange="filterStations()">
@@ -309,9 +309,9 @@
           <div class="kpi-note">Peak on Wednesday (~144k riders)</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Forecast Reliability</div>
-          <div class="kpi-val">~95% at Times Sq</div>
-          <div class="kpi-note">Tested across all 52 weeks (28% fewer errors; 36% better on holidays)</div>
+          <div class="kpi-label">Average Forecast Error</div>
+          <div class="kpi-val">4.7% at Times Sq</div>
+          <div class="kpi-note">6.6% avg across 5 hubs (52-wk test; 21%–28% lower than baseline)</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Stations Needing Extra Help</div>
@@ -421,13 +421,13 @@
       <div class="compare-box">
         <div class="compare-card old">
           <div style="font-size:12px; font-weight:700; color:#64748b;">THE OLD WAY (COPYING LAST WEEK)</div>
-          <div style="font-size:26px; font-weight:800; margin:4px 0;">~91.7% Avg Accuracy</div>
-          <p style="font-size:13px; color:#475569;">Struggles on holidays (<strong>11.43% error</strong> at Times Sq) and averages ~7,966 riders off/day across the year.</p>
+          <div style="font-size:26px; font-weight:800; margin:4px 0;">6.5% – 8.3% Avg Error</div>
+          <p style="font-size:13px; color:#475569;">6.48% error at Times Sq (<strong>11.43% on holiday weeks</strong>) and 8.32% avg across 5 hubs (~7,966 riders off/day at Times Sq).</p>
         </div>
         <div class="compare-card new">
           <div style="font-size:12px; font-weight:700; color:#047857;">FLOWPLANNER SMART FORECAST</div>
-          <div style="font-size:26px; font-weight:800; margin:4px 0; color:#065f46;">~95.3% at Times Sq</div>
-          <p style="font-size:13px; color:#065f46;"><strong>2,184 fewer miscounted riders/day at Times Sq</strong> (~5,782 off vs ~7,966). Cuts holiday-week error to <strong>7.31%</strong> (<strong>↓36%</strong>) and 5-hub error by <strong>21%</strong>.</p>
+          <div style="font-size:26px; font-weight:800; margin:4px 0; color:#065f46;">4.7% – 6.6% Avg Error</div>
+          <p style="font-size:13px; color:#065f46;"><strong>4.67% error at Times Sq</strong> (2,184 fewer miscounted riders/day) and <strong>6.58% avg across 5 hubs</strong>. Cuts holiday-week error to <strong>7.31%</strong> (<strong>↓36%</strong>).</p>
         </div>
       </div>
 
@@ -542,16 +542,16 @@ function updateStationForecast() {
   const id = document.getElementById("stationSelect").value;
   const stepSize = parseInt(document.getElementById("staffStepSelect").value, 10) || 12000;
   const st = stations.find(s => s.id === id);
-  const acc = (100 - st.wape).toFixed(1);
-  document.getElementById("chartTitle").textContent = `${st.name}: Expected Riders (Next 7 Days)`;
-  document.getElementById("chartAccPill").textContent = `~${acc}% Accurate`;
+  document.getElementById("chartTitle").textContent = `${st.name}: Forecast (Jan 1 – Jan 7, 2025)`;
+  document.getElementById("chartAccPill").textContent = `52-Wk Avg Error: ${st.wape.toFixed(1)}%`;
 
   const wkNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const today = new Date();
+  // Anchored to end of modeling dataset (Dec 31, 2024) -> forecasting Jan 1 - Jan 7, 2025
+  const anchorStart = new Date(2025, 0, 1);
   const actuals = [];
   for (let offset = -7; offset <= -1; offset++) {
-    const dt = new Date(today);
-    dt.setDate(today.getDate() + offset);
+    const dt = new Date(anchorStart);
+    dt.setDate(anchorStart.getDate() + offset);
     const idx = (dt.getDay() + 6) % 7;
     actuals.push(Math.round(st.daily[idx] * (0.97 + ((offset + 7) % 3) * 0.02)));
   }
@@ -559,15 +559,13 @@ function updateStationForecast() {
   const preds = [];
   const dayLabels = [];
   for (let offset = 0; offset < 7; offset++) {
-    const dt = new Date(today);
-    dt.setDate(today.getDate() + offset);
+    const dt = new Date(anchorStart);
+    dt.setDate(anchorStart.getDate() + offset);
     const idx = (dt.getDay() + 6) % 7;
     preds.push(st.daily[idx]);
     const wk = wkNames[dt.getDay()];
     const mmdd = `${dt.getMonth() + 1}/${dt.getDate()}`;
-    if (offset === 0) dayLabels.push(`Today (${wk})`);
-    else if (offset === 1) dayLabels.push(`Tomorrow (${wk})`);
-    else dayLabels.push(`${wk} ${mmdd}`);
+    dayLabels.push(`${wk} ${mmdd}`);
   }
   const ci = preds.map(p => Math.round(p * (st.wape / 100) * 1.96));
 
@@ -660,15 +658,8 @@ function drawBacktestBars() {
 }
 
 function setTodayBanner() {
-  const now = new Date();
-  const end = new Date(now);
-  end.setDate(now.getDate() + 6);
-  const fmtOpts = { weekday: "short", month: "short", day: "numeric", year: "numeric" };
-  const rangeOpts = { month: "short", day: "numeric" };
-  const todayStr = now.toLocaleDateString("en-US", fmtOpts);
-  const rangeStr = `${now.toLocaleDateString("en-US", rangeOpts)} – ${end.toLocaleDateString("en-US", rangeOpts)}`;
   const el = document.getElementById("todayDateText");
-  if (el) el.textContent = `Today: ${todayStr} (Window: ${rangeStr})`;
+  if (el) el.textContent = "Data through Dec 31, 2024 • Forecast Window: Jan 1 – Jan 7, 2025";
 }
 
 setTodayBanner();
